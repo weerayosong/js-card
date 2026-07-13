@@ -1,0 +1,51 @@
+# JS Knowledge Cards (Mini App)
+
+มินิแอปพลิเคชันสำหรับทบทวนความรู้ JavaScript พื้นฐานไปจนถึงระดับสูง ออกแบบมาเพื่อการใช้งานบนโทรศัพท์มือถือและแท็บเล็ตเป็นหลัก (Mobile-First) มาพร้อมกับ UI ธีมสีของ JavaScript (Black/Yellow Theme) และมอบประสบการณ์การใช้งาน (UX) ที่ลื่นไหลผ่านการปัดหน้าจอ (Swipe) ผสมผสานกับการใช้เสียงคลื่นความถี่บำบัดเพื่อเพิ่มสมาธิในการเรียนรู้  
+..ที่จริงแล้ว เอาไว้ไถเล่นตอนไม่มีคอมให้โค้ด 🥲
+
+## ✨ Features (v1.0)
+
+- 🃏 **3D Card Flip:** แตะที่การ์ดเพื่อพลิกดูคำเฉลยและตัวอย่างโค้ดด้านหลัง พร้อมแอนิเมชัน 3D ที่นุ่มนวล
+- 👆 **Swipe-style Navigation:** ปัดการ์ดไปทางซ้ายหรือขวาเพื่อเปลี่ยนข้อถัดไป/ก่อนหน้า พร้อมฟิสิกส์การเอียงการ์ดตามระยะการลาก
+- 🎵 **Healing Sound (Web Audio API):** ระบบสังเคราะห์เสียงขันทิเบตแบบ Real-time โดยใช้คลื่นความถี่บำบัด (528Hz สำหรับพลิกการ์ด, 432Hz/396Hz สำหรับปัดซ้ายขวา)
+- ✨ **Particle Animations:** เอฟเฟกต์เมื่อผู้ใช้มีปฏิสัมพันธ์กับหน้าจอ (Interaction)
+- 🔀 **Study Modes:** รองรับการทบทวนทั้งแบบ "เรียงตามลำดับ" (Sequential) และแบบ "สุ่ม" (Shuffle)
+- 🏷️ **Category Filter:** ระบบกรองหมวดหมู่เนื้อหา เพื่อเจาะจงทบทวนเฉพาะเรื่องที่ต้องการ
+- 📋 **One-tap Copy Code:** ปุ่มคัดลอกโค้ดตัวอย่างที่ด้านหลังการ์ดเพื่อนำไปทดลองรันได้ทันทีโดยไม่ต้องคลุมดำข้อความ
+
+## 🛠️ Tech Stack
+
+- **HTML5** (Structure)
+- **Vanilla JavaScript** (Logic, DOM Manipulation, Web Audio API, Animations)
+- **Tailwind CSS v4** via CDN (Styling, Responsive Design)
+
+## 📁 File Structure
+
+โปรเจกต์นี้ถูกออกแบบมาให้เบาและแก้ไขง่าย โดยแบ่งการทำงานออกเป็น 3 ส่วนหลัก:
+
+```
+├── index.html   # โครงสร้างหน้าเว็บ UI และการเรียกใช้ TailwindCSS
+├── script.js    # ลอจิกการทำงานทั้งหมด (Swipe, Audio, Particles, Data Handling)
+├── data.js      # ฐานข้อมูลชุดการ์ดระดับ Beginner (80 ข้อ)
+└── bgm.mp3      # ไฟล์เสียงดนตรีคลอเบาๆ (Lo-fi / Ambient)
+```
+
+## 🚀 How to Run
+
+เนื่องจากโปรเจกต์นี้เขียนด้วย Vanilla JS และ HTML พื้นฐาน คุณสามารถรันแอปพลิเคชันนี้ได้ทันที:
+
+1. Clone repository นี้ลงในเครื่องของคุณ
+2. เปิดไฟล์ `index.html` ผ่านเว็บเบราว์เซอร์
+3. (แนะนำ) ใช้ Live Server extension ใน VS Code เพื่อประสบการณ์การพัฒนาที่ดีที่สุด
+
+## 🗺️ Roadmap (Future Updates)
+
+- [ ] **Phase 2:** เพิ่มชุดข้อมูลความรู้ระดับ Intermediate (`data2.js`)
+- [ ] **Phase 3:** เพิ่มชุดข้อมูลความรู้ระดับ Advanced (`data3.js`)
+- [ ] **Feature:** ระบบ Bookmark/Favorite บันทึกการ์ดที่ชอบไว้ใน LocalStorage
+- [ ] **Feature:** โหมดตอบคำถาม (Quiz Mode) หรือระบบนับคะแนน
+- [ ] **Enhancement:** เพิ่มลูกเล่น Animation และ Sound Effects ในระดับถัดไป
+
+---
+
+_Built with passion and pure JavaScript (because I love vanilla)._ 😋❤️🍦

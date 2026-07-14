@@ -1,7 +1,11 @@
 # JS Knowledge Cards (Mini App)
 
+[Live Preview](https://js-card-psi.vercel.app/)
+
 มินิแอปพลิเคชันสำหรับทบทวนความรู้ JavaScript พื้นฐานไปจนถึงระดับสูง ออกแบบมาเพื่อการใช้งานบนโทรศัพท์มือถือและแท็บเล็ตเป็นหลัก (Mobile-First) มาพร้อมกับ UI ธีมสีของ JavaScript (Black/Yellow Theme) และมอบประสบการณ์การใช้งาน (UX) ที่ลื่นไหลผ่านการปัดหน้าจอ (Swipe) ผสมผสานกับการใช้เสียงคลื่นความถี่บำบัดเพื่อเพิ่มสมาธิในการเรียนรู้  
 ..ที่จริงแล้ว เอาไว้ไถเล่นตอนไม่มีคอมให้โค้ด 🥲
+
+![mini10-ss](https://github.com/weerayosong/weerayosong.github.io/blob/main/images/mini10.png?raw=true)
 
 ## ✨ Features (v1.0)
 

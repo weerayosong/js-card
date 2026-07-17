@@ -44,7 +44,7 @@
 
 ## 🗺️ Roadmap (Future Updates)
 
-- [ ] **Phase 2:** เพิ่มชุดข้อมูลความรู้ระดับ Intermediate (`data2.js`)
+- [x] **Phase 2:** เพิ่มชุดข้อมูลความรู้ระดับ Intermediate (`data2.js`)
 - [ ] **Phase 3:** เพิ่มชุดข้อมูลความรู้ระดับ Advanced (`data3.js`)
 - [ ] **Feature:** ระบบ Bookmark/Favorite บันทึกการ์ดที่ชอบไว้ใน LocalStorage
 - [ ] **Feature:** โหมดตอบคำถาม (Quiz Mode) หรือระบบนับคะแนน

@@ -96,6 +96,7 @@
             class="p-4 z-10 bg-black/90 backdrop-blur-md border-b border-zinc-900 w-full"
         >
             <div class="max-w-sm mx-auto flex flex-col gap-3">
+                <!-- แถบด้านบน: โลโก้ + ปุ่มเสียง + โหมดสุ่ม -->
                 <div class="flex justify-between items-center">
                     <h1
                         class="text-xl font-semibold text-[#F7DF1E] flex items-center gap-2"
@@ -171,12 +172,46 @@
                     </div>
                 </div>
 
+                <!-- แถบตรงกลาง: ตัวเลือกระดับความยาก (Level Filter) -->
+                <div
+                    class="flex bg-zinc-900 border border-zinc-800 rounded-lg p-1 gap-1"
+                >
+                    <button
+                        class="level-btn flex-1 py-1.5 text-[11px] font-medium rounded-md bg-[#F7DF1E] text-black transition-colors touch-manipulation"
+                        data-level="All"
+                    >
+                        All
+                    </button>
+                    <button
+                        class="level-btn flex-1 py-1.5 text-[11px] font-medium rounded-md text-zinc-400 hover:text-zinc-200 transition-colors touch-manipulation"
+                        data-level="Beginner"
+                    >
+                        Beginner
+                    </button>
+                    <button
+                        class="level-btn flex-1 py-1.5 text-[11px] font-medium rounded-md text-zinc-400 hover:text-zinc-200 transition-colors touch-manipulation"
+                        data-level="Intermediate"
+                    >
+                        Intermediate
+                    </button>
+                    <!-- ปุ่ม Advance ทำเป็นสีจาง และกดไม่ได้ (disabled) -->
+                    <button
+                        class="level-btn flex-1 py-1.5 text-[11px] font-medium rounded-md text-zinc-600 cursor-not-allowed touch-manipulation"
+                        data-level="Advanced"
+                        disabled
+                    >
+                        Advanced
+                    </button>
+                </div>
+
+                <!-- แถบล่าง: ตัวเลือกหมวดหมู่ (Category Dropdown) -->
                 <div class="relative">
                     <select
                         id="categoryFilter"
                         class="w-full bg-zinc-900 border border-zinc-800 rounded-lg p-2.5 text-sm appearance-none focus:outline-none focus:border-[#F7DF1E] transition text-zinc-200"
                     >
                         <option value="All">All Categories</option>
+                        <!-- จะถูกเติมข้อมูลด้วย JS ให้สัมพันธ์กับ Level ที่เลือก -->
                     </select>
                     <div
                         class="absolute right-3 top-3 pointer-events-none text-zinc-500"
@@ -392,11 +427,12 @@
                 <span id="currentIndex" class="text-[#F7DF1E] font-semibold"
                     >1</span
                 >
-                / <span id="totalCards">80</span>
+                <span id="totalCards">80</span>
             </div>
         </main>
 
         <script src="./data.js"></script>
+        <script src="./data2.js"></script>
         <script src="./script.js"></script>
     </body>
 </html>

@@ -1,8 +1,17 @@
 document.addEventListener("DOMContentLoaded", () => {
+    const allKnowledgeData = [];
+    if (typeof jsKnowledgeData !== "undefined") {
+        allKnowledgeData.push(...jsKnowledgeData);
+    }
+    if (typeof jsKnowledgeDataIntermediate !== "undefined") {
+        allKnowledgeData.push(...jsKnowledgeDataIntermediate);
+    }
+
     let currentCards = [];
     let currentIndex = 0;
     let isShuffle = false;
     let isFlipped = false;
+    let currentLevel = "All"; // เก็บสถานะของ Level Filter
 
     // --- Audio System Variables ---
     let isSoundEnabled = false;
@@ -26,21 +35,77 @@ document.addEventListener("DOMContentLoaded", () => {
         currIdx: document.getElementById("currentIndex"),
         total: document.getElementById("totalCards"),
         codeContainer: document.getElementById("codeContainer"),
+        levelBtns: document.querySelectorAll(".level-btn"), // ดึงปุ่ม Level ทั้งหมด
     };
 
+    // --- Core Logic ---
     function init() {
-        if (typeof jsKnowledgeData === "undefined") {
-            alert("ไม่พบไฟล์ data.js กรุณาตรวจสอบการเชื่อมต่อไฟล์");
+        if (allKnowledgeData.length === 0) {
+            alert("ไม่พบไฟล์ข้อมูล (data.js / data2.js)");
             return;
         }
-        currentCards = [...jsKnowledgeData];
-        const categories = [...new Set(jsKnowledgeData.map((c) => c.category))];
-        categories.forEach((cat) => {
-            const option = document.createElement("option");
-            option.value = cat;
-            option.textContent = cat;
-            els.catFilter.appendChild(option);
+        populateCategories(); // สร้าง Dropdown ครั้งแรก
+        applyFilters(); // กรองข้อมูลและดึงการ์ดมาแสดง
+    }
+
+    // อัปเดต Dropdown ให้สัมพันธ์กับ Level ที่ผู้ใช้เลือก
+    function populateCategories() {
+        els.catFilter.innerHTML = '<option value="All">All Categories</option>';
+
+        // ถ้าระบุระดับ ให้โชว์แค่ระดับนั้น, ถ้าเลือก All ให้โชว์หมดแล้วแยก Group
+        const levelsToProcess =
+            currentLevel === "All"
+                ? ["Beginner", "Intermediate"]
+                : [currentLevel];
+
+        levelsToProcess.forEach((level) => {
+            const dataForLevel = allKnowledgeData.filter(
+                (c) => c.level === level,
+            );
+            const uniqueCategories = [
+                ...new Set(dataForLevel.map((c) => c.category)),
+            ];
+
+            if (uniqueCategories.length > 0) {
+                let parentNode = els.catFilter;
+
+                // ถ้าเลือก All ให้ใช้ <optgroup> สร้างหัวข้อคั่นให้ดูง่าย
+                if (currentLevel === "All") {
+                    const optGroup = document.createElement("optgroup");
+                    optGroup.label = `━━ ${level.toUpperCase()} ━━`;
+                    els.catFilter.appendChild(optGroup);
+                    parentNode = optGroup;
+                }
+
+                uniqueCategories.forEach((cat) => {
+                    const option = document.createElement("option");
+                    option.value = cat;
+                    option.textContent = cat;
+                    parentNode.appendChild(option);
+                });
+            }
         });
+    }
+
+    // รวบรวมเงื่อนไข กรองข้อมูล และจัดเรียง
+    function applyFilters() {
+        const selectedCat = els.catFilter.value;
+        let baseData = [...allKnowledgeData];
+
+        // 1. กรองตาม Level
+        if (currentLevel !== "All") {
+            baseData = baseData.filter((c) => c.level === currentLevel);
+        }
+
+        // 2. กรองตาม Category
+        if (selectedCat !== "All") {
+            baseData = baseData.filter((c) => c.category === selectedCat);
+        }
+
+        // 3. จัดการ Shuffle
+        currentCards = isShuffle ? shuffleArray(baseData) : baseData;
+        currentIndex = 0;
+
         renderCard();
     }
 
@@ -55,8 +120,25 @@ document.addEventListener("DOMContentLoaded", () => {
         els.backAnswer.textContent = card.answer;
         els.backCode.textContent = card.codeSnippet;
 
-        els.currIdx.textContent = currentIndex + 1;
-        els.total.textContent = currentCards.length;
+        // การคำนวณตัวเลขบอกตำแหน่ง (UX/UI)
+        // หาตำแหน่ง Original Index ของการ์ดใบนี้จากฐานข้อมูลทั้งหมด
+        const globalIndex =
+            allKnowledgeData.findIndex((c) => c.cardId === card.cardId) + 1;
+
+        // ถ้าไม่ได้ดูทั้งหมดแบบเรียงลำดับ ให้แสดง (ID ดั้งเดิม) ห้อยท้ายด้วย
+        if (
+            isShuffle ||
+            currentLevel !== "All" ||
+            els.catFilter.value !== "All"
+        ) {
+            els.currIdx.innerHTML = `${currentIndex + 1} <span class="text-zinc-500 font-normal"> / ${currentCards.length} </span> <span class="text-[#F7DF1E]/70 text-[10px] ml-1">(Card #${globalIndex})</span>`;
+        } else {
+            // โหมดปกติ อ่านเรียง 1 ถึงจบ
+            els.currIdx.innerHTML = `${currentIndex + 1} <span class="text-zinc-500 font-normal"> / ${currentCards.length} </span>`;
+        }
+
+        // ซ่อน total แบบเก่าไป รวมไว้ใน els.currIdx แน้ว
+        els.total.style.display = "none";
 
         isFlipped = false;
         els.inner.classList.remove("rotate-y-180");
@@ -70,42 +152,33 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function changeCard(direction) {
         if (direction === 1) {
-            // ปัดซ้าย (ถัดไป)
             currentIndex =
                 currentIndex < currentCards.length - 1 ? currentIndex + 1 : 0;
-            playTibetanBowl(432); // Healing Frequency (Forward)
+            playTibetanBowl(432);
         } else {
-            // ปัดขวา (ย้อนกลับ)
             currentIndex =
                 currentIndex > 0 ? currentIndex - 1 : currentCards.length - 1;
-            playTibetanBowl(396); // Liberating Frequency (Backward)
+            playTibetanBowl(396);
         }
         renderCard();
     }
 
-    // --- Web Audio API: สังเคราะห์เสียงขันทิเบต (Tibetan Bowl Synthesizer) ---
+    // --- Web Audio API ---
     function initAudio() {
-        if (!audioCtx) {
+        if (!audioCtx)
             audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        if (audioCtx.state === "suspended") {
-            audioCtx.resume();
-        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
     }
 
     function playTibetanBowl(baseFreq) {
         if (!isSoundEnabled || !audioCtx) return;
-
         const osc1 = audioCtx.createOscillator();
         const osc2 = audioCtx.createOscillator();
         const gainNode = audioCtx.createGain();
 
-        // สร้างคลื่นเสียง Sine (นุ่มนวลเหมือนเสียงระฆัง/ขัน)
         osc1.type = "sine";
         osc2.type = "sine";
-
         osc1.frequency.value = baseFreq;
-        // Detune คลื่นที่ 2 เล็กน้อยเพื่อสร้างปรากฏการณ์ Beat (เสียงวูบวาบกังวานแบบขันทิเบต)
         osc2.frequency.value = baseFreq + 1.5;
 
         osc1.connect(gainNode);
@@ -113,10 +186,9 @@ document.addEventListener("DOMContentLoaded", () => {
         gainNode.connect(audioCtx.destination);
 
         const now = audioCtx.currentTime;
-        // สร้างซองเสียง (Envelope) ให้ตีดังปุ๊บ แล้วค่อยๆ จางหายไปอย่างเป็นธรรมชาติ
         gainNode.gain.setValueAtTime(0, now);
-        gainNode.gain.linearRampToValueAtTime(0.05, now + 0.05); // Attack
-        gainNode.gain.exponentialRampToValueAtTime(0.001, now + 3); // Release
+        gainNode.gain.linearRampToValueAtTime(0.2, now + 0.05); // เพิ่ม ลดความดัง sfx
+        gainNode.gain.exponentialRampToValueAtTime(0.001, now + 3);
 
         osc1.start(now);
         osc2.start(now);
@@ -124,37 +196,38 @@ document.addEventListener("DOMContentLoaded", () => {
         osc2.stop(now + 3.5);
     }
 
-    // --- Sound Toggle Logic ---
-    els.soundToggle.addEventListener("click", () => {
-        isSoundEnabled = !isSoundEnabled;
-
-        if (isSoundEnabled) {
-            initAudio(); // ปลดล็อก Audio Context บนมือถือ
-            bgmAudio.play().catch((e) => console.log("BGM Play Error:", e));
-
-            els.soundToggle.classList.replace(
-                "text-zinc-500",
-                "text-[#F7DF1E]",
-            );
-            els.soundToggle.classList.replace("bg-zinc-900", "bg-zinc-800");
-            els.soundIcon.innerHTML = `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>`;
-            // playTibetanBowl(528); // ลองตีขัน 1 ทีตอนเปิดเสียง
-        } else {
-            bgmAudio.pause();
-            els.soundToggle.classList.replace(
-                "text-[#F7DF1E]",
-                "text-zinc-500",
-            );
-            els.soundToggle.classList.replace("bg-zinc-800", "bg-zinc-900");
-            els.soundIcon.innerHTML = `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>`;
-        }
-    });
+    if (els.soundToggle) {
+        els.soundToggle.addEventListener("click", () => {
+            isSoundEnabled = !isSoundEnabled;
+            if (isSoundEnabled) {
+                initAudio();
+                if (bgmAudio)
+                    bgmAudio
+                        .play()
+                        .catch((e) => console.log("BGM Play Error:", e));
+                els.soundToggle.classList.replace(
+                    "text-zinc-500",
+                    "text-[#F7DF1E]",
+                );
+                els.soundToggle.classList.replace("bg-zinc-900", "bg-zinc-800");
+                els.soundIcon.innerHTML = `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>`;
+                // playTibetanBowl(528);
+            } else {
+                if (bgmAudio) bgmAudio.pause();
+                els.soundToggle.classList.replace(
+                    "text-[#F7DF1E]",
+                    "text-zinc-500",
+                );
+                els.soundToggle.classList.replace("bg-zinc-800", "bg-zinc-900");
+                els.soundIcon.innerHTML = `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line>`;
+            }
+        });
+    }
 
     // --- Particle System ---
     function fireParticles(x, y) {
         const colors = ["#F7DF1E", "#ffffff", "#333333"];
         const shapes = ["50%", "0%"];
-
         for (let i = 0; i < 20; i++) {
             const el = document.createElement("div");
             const size = Math.random() * 6 + 4;
@@ -194,32 +267,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     easing: "cubic-bezier(0, .9, .57, 1)",
                 },
             );
-
             anim.onfinish = () => el.remove();
         }
     }
-
-    // --- ระบบ Copy Code ---
-    const copyBtn = document.getElementById("copyBtn");
-    const copyToast = document.getElementById("copyToast");
-
-    // ดักไว้ไม่ให้ตอนกดปุ่ม Copy ทะลุไปสั่งพลิกการ์ดหรือเริ่มลากการ์ด
-    copyBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
-
-    copyBtn.addEventListener("click", (e) => {
-        e.stopPropagation(); // กันการพลิกการ์ด
-        const codeText = els.backCode.textContent;
-
-        // ใช้ API ของ Browser ก๊อปปี้ข้อความ
-        navigator.clipboard.writeText(codeText).then(() => {
-            // โชว์คำว่า Copied! แล้วเฟดหายไป
-            copyToast.classList.replace("opacity-0", "opacity-100");
-            setTimeout(
-                () => copyToast.classList.replace("opacity-100", "opacity-0"),
-                1500,
-            );
-        });
-    });
 
     // --- Swipe Mechanics ---
     let isDragging = false;
@@ -229,7 +279,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     els.wrapper.addEventListener("pointerdown", (e) => {
         e.preventDefault();
-
         isDragging = true;
         startX = e.clientX;
         els.wrapper.style.transition = "none";
@@ -248,7 +297,6 @@ document.addEventListener("DOMContentLoaded", () => {
         isDragging = false;
         els.wrapper.releasePointerCapture(e.pointerId);
 
-        // กรณี Tap สั้นๆ (Flip Card)
         if (Math.abs(currentX) < 10) {
             isFlipped = !isFlipped;
             els.inner.classList.toggle("rotate-y-180");
@@ -256,21 +304,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 "transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)";
             els.wrapper.style.transform = "";
             fireParticles(e.clientX, e.clientY);
-
-            // เล่นเสียง 528Hz (Miracle/DNA Repair) ตอนพลิกการ์ด
             playTibetanBowl(528);
             currentX = 0;
             return;
         }
 
-        // กรณี Swipe ปัดออก
         if (Math.abs(currentX) > dragThreshold) {
             const direction = currentX > 0 ? 1 : -1;
             const throwX = direction * (window.innerWidth + 200);
 
             els.wrapper.style.transition = "transform 0.4s ease-out";
             els.wrapper.style.transform = `translateX(${throwX}px) rotate(${direction * 45}deg)`;
-
             fireParticles(e.clientX, e.clientY);
 
             setTimeout(() => {
@@ -285,7 +329,31 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // --- Systems ---
+    // --- Event Listeners (Controls) ---
+
+    // Level Selection
+    els.levelBtns.forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+            if (btn.disabled) return;
+
+            // สลับสีปุ่มที่ถูกเลือก
+            els.levelBtns.forEach((b) => {
+                b.classList.remove("bg-[#F7DF1E]", "text-black");
+                b.classList.add("text-zinc-400");
+            });
+            btn.classList.add("bg-[#F7DF1E]", "text-black");
+            btn.classList.remove("text-zinc-400");
+
+            // อัปเดต State และรีเซ็ต Dropdown
+            currentLevel = btn.dataset.level;
+            populateCategories();
+            els.catFilter.value = "All"; // กลับไปหน้าแรกของหมวดหมู่เสมอ
+
+            applyFilters();
+        });
+    });
+
+    // Shuffle Mode
     function shuffleArray(array) {
         let shuffled = [...array];
         for (let i = shuffled.length - 1; i > 0; i--) {
@@ -297,19 +365,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     els.modeToggle.addEventListener("click", (e) => {
         isShuffle = !isShuffle;
-        const cat = els.catFilter.value;
-        const baseData =
-            cat === "All"
-                ? [...jsKnowledgeData]
-                : jsKnowledgeData.filter((c) => c.category === cat);
-
-        currentCards = isShuffle ? shuffleArray(baseData) : baseData;
-        currentIndex = 0;
 
         document.getElementById("modeText").textContent = isShuffle
             ? "สุ่ม"
             : "เรียงลำดับ";
-
         if (isShuffle) {
             els.modeToggle.classList.replace("bg-zinc-900", "bg-[#F7DF1E]");
             els.modeToggle.classList.replace("text-zinc-300", "text-black");
@@ -320,18 +379,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const rect = els.modeToggle.getBoundingClientRect();
         fireParticles(rect.left + rect.width / 2, rect.top + rect.height / 2);
-        renderCard();
+
+        applyFilters();
     });
 
+    // Category Selection
     els.catFilter.addEventListener("change", (e) => {
-        const cat = e.target.value;
-        const baseData =
-            cat === "All"
-                ? [...jsKnowledgeData]
-                : jsKnowledgeData.filter((c) => c.category === cat);
-        currentCards = isShuffle ? shuffleArray(baseData) : baseData;
-        currentIndex = 0;
-        renderCard();
+        applyFilters();
     });
 
     init();

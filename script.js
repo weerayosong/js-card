@@ -6,6 +6,9 @@ document.addEventListener("DOMContentLoaded", () => {
     if (typeof jsKnowledgeDataIntermediate !== "undefined") {
         allKnowledgeData.push(...jsKnowledgeDataIntermediate);
     }
+    if (typeof jsKnowledgeDataAdvanced !== "undefined") {
+        allKnowledgeData.push(...jsKnowledgeDataAdvanced);
+    }
 
     let currentCards = [];
     let currentIndex = 0;
@@ -55,7 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // ถ้าระบุระดับ ให้โชว์แค่ระดับนั้น, ถ้าเลือก All ให้โชว์หมดแล้วแยก Group
         const levelsToProcess =
             currentLevel === "All"
-                ? ["Beginner", "Intermediate"]
+                ? ["Beginner", "Intermediate", "Advanced"]
                 : [currentLevel];
 
         levelsToProcess.forEach((level) => {
